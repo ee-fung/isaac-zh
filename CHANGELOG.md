@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- 直接读取当前目录下的`repentance_zh.a.copy`
+
 ## [0.1.0] - 2026-12-25
 
 ### Added

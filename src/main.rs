@@ -21,7 +21,6 @@ const LANGUAGE_SIGNATURE: &[u8] = &[
     0x8b, 0xe5, 0x5d, 0xc2, 0x04, 0x00,
 ];
 
-const ZH_ARCHIVE_SOURCE: &str = "res/repentance_zh.a.copy";
 const ZH_ARCHIVE_TARGET: &str = "resources/packed/repentance_zh.a";
 
 fn signature_matches(window: &[u8]) -> bool {
@@ -77,12 +76,11 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> io::Result<()> {
     fs::rename(&tmp, path)
 }
 
-fn patch_game(game_dir: &Path, zh_dir: &Path) -> Result<(), String> {
+fn patch_game(game_dir: &Path, archive_path: &Path) -> Result<(), String> {
     let exe = game_dir.join("isaac-ng.exe");
     let mut data = fs::read(&exe).map_err(|e| format!("read {}: {e}", exe.display()))?;
     let changed = patch_exe_bytes(&mut data)?;
-    let source = zh_dir.join(ZH_ARCHIVE_SOURCE);
-    let archive = fs::read(&source).map_err(|e| format!("read {}: {e}", source.display()))?;
+    let archive = fs::read(archive_path).map_err(|e| format!("read {}: {e}", archive_path.display()))?;
     if changed {
         atomic_write(&exe, &data).map_err(|e| format!("write {}: {e}", exe.display()))?;
         println!("patched {}", exe.display());
@@ -96,7 +94,9 @@ fn patch_game(game_dir: &Path, zh_dir: &Path) -> Result<(), String> {
 }
 
 fn usage(program: &str) -> String {
-    format!("usage: {program} <game-dir> [zh-dir]\n\ndefault zh-dir: ./zh")
+    format!(
+        "usage: {program} <game-dir> [/path/to/repentance_zh.a.copy]\n\ndefault archive: repentance_zh.a.copy"
+    )
 }
 
 fn main() -> ExitCode {
@@ -110,12 +110,12 @@ fn main() -> ExitCode {
         println!("{}", usage(&program));
         return ExitCode::SUCCESS;
     }
-    let zh_dir = args.next().map(PathBuf::from).unwrap_or_else(|| PathBuf::from("zh"));
+    let archive = args.next().map(PathBuf::from).unwrap_or_else(|| PathBuf::from("repentance_zh.a.copy"));
     if args.next().is_some() {
         eprintln!("{}", usage(&program));
         return ExitCode::from(2);
     }
-    match patch_game(Path::new(&game_dir), &zh_dir) {
+    match patch_game(Path::new(&game_dir), &archive) {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
             eprintln!("error: {err}");

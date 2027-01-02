@@ -1,0 +1,9 @@
+[package]
+name = "isaac-zh"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Patch The Binding of Isaac: Repentance+ to start with Chinese language files"
+
+[profile.release]
+strip = true
